@@ -1,3 +1,8 @@
+
+*Some messages while compilation.
+
+
+
 # aic8800dc
 
 Tested on Linux kernel 6.12.48 with Mx-Linux.
