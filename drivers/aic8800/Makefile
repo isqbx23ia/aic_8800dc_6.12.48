@@ -43,14 +43,28 @@ KDIR := /home/yaya/D/Workspace/CyberQuantum/JinHaoYue/amls905x3/SDK/20191101-0tt
 endif
 
 ifeq ($(CONFIG_PLATFORM_UBUNTU), y)
-KDIR  := /lib/modules/$(shell uname -r)/build
+# KDIR/KVER podem ser sobrescritos (DKMS, cross-build, kernel-alvo específico):
+#   make KDIR=/lib/modules/6.1.0/build KVER=6.1.0
+KVER  ?= $(shell uname -r)
+KDIR  ?= /lib/modules/$(KVER)/build
 PWD   := $(shell pwd)
-KVER := $(shell uname -r)
 MODDESTDIR := /lib/modules/$(KVER)/kernel/drivers/net/wireless/aic8800
 SUBARCH = $(shell uname -m | sed -e s/i.86/i386/ -e s/armv.l/arm/ -e s/aarch64/arm64/)
 ARCH ?=$(SUBARCH)
 $(info $(ARCH))
 CROSS_COMPILE ?=
+endif
+
+# Aviso de suporte: o fonte cobre kernels >= 3.10 (LINUX_VERSION_CODE no código).
+KERNEL_MIN_MAJ := 3
+KERNEL_MIN_MIN := 10
+check_kver = \
+	$(shell v=$(1); maj=$$(echo $$v | cut -d. -f1); min=$$(echo $$v | cut -d. -f2); \
+	if [ "$$maj" -lt $(KERNEL_MIN_MAJ) ] || { [ "$$maj" -eq $(KERNEL_MIN_MAJ) ] && [ "$$min" -lt $(KERNEL_MIN_MIN) ]; }; then \
+		echo "TOOOLD"; fi)
+
+ifneq ($(filter $(call check_kver,$(KVER)),TOOOLD),)
+$(warning Kernel $(KVER) < 3.10: este driver nao e suportado nessa versao.)
 endif
 
 

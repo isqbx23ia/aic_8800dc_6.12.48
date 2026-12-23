@@ -59,6 +59,29 @@ make
 sudo make install
 ```
 
+### Multi-kernel support (DKMS) — recommended
+Instead of rebuilding per kernel version (or keeping one branch per kernel),
+install the driver as a DKMS package. One source package automatically rebuilds
+for every installed/updated kernel (supported range: 3.10 – 6.16):
+
+```bash
+sudo ./install-dkms.sh      # requires: dkms + linux-headers/kernel-devel
+```
+
+To produce a portable tarball for other machines/distro releases:
+
+```bash
+./package-dkms.sh           # creates ../aic8800-dkms-<version>.tar.gz
+```
+
+Build for a specific kernel without DKMS:
+
+```bash
+make KVER=6.1.0 KDIR=/lib/modules/6.1.0/build
+```
+
+Kernel < 3.10 is rejected with a warning; > 6.16 prints an untested warning.
+
 ### Load the Driver
 After installation, load the driver with the following command:
 
